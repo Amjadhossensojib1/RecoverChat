@@ -5,7 +5,6 @@
     android:orientation="vertical"
     android:background="#ECE5DD">
 
-    <!-- Top bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -34,7 +33,6 @@
             android:textColor="#212121"/>
     </LinearLayout>
 
-    <!-- Info banner -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -45,7 +43,6 @@
         android:padding="8dp"
         android:background="#F5F5F5"/>
 
-    <!-- Chat list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerChatDetail"
         android:layout_width="match_parent"

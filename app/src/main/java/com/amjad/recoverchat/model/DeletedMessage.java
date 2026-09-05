@@ -10,7 +10,7 @@ public class DeletedMessage {
     private String date;
     private boolean isDeleted;
     private String appSource;
-    private String avatarPath; // local file path to the captured contact photo, may be null
+    private String avatarPath;
 
     public DeletedMessage() {
         this.id = UUID.randomUUID().toString();

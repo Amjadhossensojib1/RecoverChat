@@ -21,10 +21,16 @@ public class ChatDetailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     private static final int TYPE_MESSAGE = 1;
 
     private final List<Object> items;
+    private final boolean readOnly;
     private OnMessageDeleteListener deleteListener;
 
     public ChatDetailAdapter(List<Object> items) {
+        this(items, false);
+    }
+
+    public ChatDetailAdapter(List<Object> items, boolean readOnly) {
         this.items = items;
+        this.readOnly = readOnly;
     }
 
     public interface OnMessageDeleteListener {
@@ -34,7 +40,12 @@ public class ChatDetailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     public void setOnMessageDeleteListener(OnMessageDeleteListener listener) {
         this.deleteListener = listener;
     }
+
+    // Message ta list theke shoraye dey, HomeFragment/DeletedMediaFragment e pathay
     public void removeItem(int position) {
+        if (readOnly) return; // deleted-view e r kono delete kaj cholbe na
+        if (position < 0 || position >= items.size()) return;
+
         Object item = items.get(position);
         if (item instanceof DeletedMessage && deleteListener != null) {
             deleteListener.onMessageDelete((DeletedMessage) item, position);
@@ -42,10 +53,10 @@ public class ChatDetailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         items.remove(position);
         notifyItemRemoved(position);
 
-        if (position > 0 && items.get(position - 1) instanceof String) {
-            boolean nextIsMessageOrEnd = position >= items.size() ||
+        if (position > 0 && position - 1 < items.size() && items.get(position - 1) instanceof String) {
+            boolean nextIsHeaderOrEnd = position >= items.size() ||
                     items.get(position) instanceof String;
-            if (nextIsMessageOrEnd) {
+            if (nextIsHeaderOrEnd) {
                 items.remove(position - 1);
                 notifyItemRemoved(position - 1);
             }
@@ -53,6 +64,7 @@ public class ChatDetailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     public boolean isSwipeable(int position) {
+        if (readOnly) return false;
         return items.get(position) instanceof DeletedMessage;
     }
 
@@ -88,13 +100,25 @@ public class ChatDetailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             h.tvMessageText.setText(msg.getMessageText());
             h.tvMessageTime.setText(msg.getTime());
 
-            if (msg.isDeleted()) {
+            if (readOnly) {
+                // Deleted-view: icon hide, r kono click/delete kaj korbe na
+                h.imgDeletedIcon.setVisibility(View.GONE);
+                h.imgDeletedIcon.setOnClickListener(null);
                 h.bubbleContainer.setBackgroundResource(R.drawable.bg_bubble_deleted);
-                h.imgDeletedIcon.setVisibility(View.VISIBLE);
                 h.tvMessageTime.setTextColor(0xFFE57373);
             } else {
+                h.imgDeletedIcon.setVisibility(View.VISIBLE);
+                h.imgDeletedIcon.setAlpha(0.55f);
+                h.imgDeletedIcon.setClickable(true);
+                h.imgDeletedIcon.setFocusable(true);
+
+                h.imgDeletedIcon.setOnClickListener(v -> {
+                    int pos = h.getAdapterPosition();
+                    if (pos == RecyclerView.NO_POSITION) return;
+                    removeItem(pos);
+                });
+
                 h.bubbleContainer.setBackgroundResource(R.drawable.bg_bubble_normal);
-                h.imgDeletedIcon.setVisibility(View.GONE);
                 h.tvMessageTime.setTextColor(0xFF9E9E9E);
             }
         }

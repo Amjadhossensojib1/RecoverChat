@@ -16,7 +16,6 @@ public class NotificationEventBus {
 
     private static NotificationEventBus instance;
 
-    // Thread-safe: safe to register/unregister while an event is being dispatched
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -36,8 +35,7 @@ public class NotificationEventBus {
     }
 
     public void postNewDeletedMessage(DeletedMessage message) {
-        // Always deliver on the main/UI thread, regardless of which thread
-        // NotificationListenerService called this from.
+
         mainHandler.post(() -> {
             for (Listener l : listeners) {
                 l.onNewDeletedMessage(message);

@@ -43,6 +43,7 @@ public class HomeFragment extends Fragment implements NotificationEventBus.Liste
         adapter.setOnItemClickListener(message -> {
             Intent intent = new Intent(getContext(), ChatDetailActivity.class);
             intent.putExtra(ChatDetailActivity.EXTRA_SENDER_NAME, message.getSenderName());
+            intent.putExtra(ChatDetailActivity.EXTRA_SHOW_DELETED_ONLY, false); // sob (na-delete-howa) message dekhabe
             startActivity(intent);
         });
 

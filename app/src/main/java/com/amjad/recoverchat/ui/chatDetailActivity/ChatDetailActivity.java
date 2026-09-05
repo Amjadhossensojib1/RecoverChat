@@ -30,11 +30,14 @@ import java.util.Map;
 public class ChatDetailActivity extends AppCompatActivity {
 
     public static final String EXTRA_SENDER_NAME = "sender_name";
+    // true dile ei activity shudhu DELETE kora (media) message dekhabe, read-only
+    public static final String EXTRA_SHOW_DELETED_ONLY = "show_deleted_only";
 
     private RecyclerView recyclerView;
     private ChatDetailAdapter adapter;
     private final List<Object> displayList = new ArrayList<>();
     private String senderName;
+    private boolean showDeletedOnly;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +45,7 @@ public class ChatDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_chat_detail);
 
         senderName = getIntent().getStringExtra(EXTRA_SENDER_NAME);
+        showDeletedOnly = getIntent().getBooleanExtra(EXTRA_SHOW_DELETED_ONLY, false);
 
         TextView tvChatName = findViewById(R.id.tvChatName);
         tvChatName.setText(senderName != null ? senderName : "Unknown");
@@ -54,17 +58,38 @@ public class ChatDetailActivity extends AppCompatActivity {
 
         loadMessagesForSender(senderName);
 
-        adapter = new ChatDetailAdapter(displayList);
+        // showDeletedOnly true hole read-only mode (delete icon/swipe kaj korbe na)
+        adapter = new ChatDetailAdapter(displayList, showDeletedOnly);
+
+        if (!showDeletedOnly) {
+            adapter.setOnMessageDeleteListener((message, position) -> {
+                message.setDeleted(true);
+                MessageStore.getInstance(ChatDetailActivity.this).removeHomeMessage(message);
+                MessageStore.getInstance(ChatDetailActivity.this).saveToMedia(message);
+
+                Toast.makeText(ChatDetailActivity.this,
+                        "Moved to Deleted Media ✓", Toast.LENGTH_SHORT).show();
+            });
+        }
+
         recyclerView.setAdapter(adapter);
 
-        setupSwipeToMove();
+        if (!showDeletedOnly) {
+            setupSwipeToMove();
+        }
     }
 
     private void loadMessagesForSender(String senderName) {
         displayList.clear();
 
-        List<DeletedMessage> messages =
-                MessageStore.getInstance(this).getMessagesForSender(senderName);
+        List<DeletedMessage> messages;
+        if (showDeletedOnly) {
+            // DeletedMediaFragment theke asha hoyeche - shudhu delete kora message
+            messages = MessageStore.getInstance(this).getMediaMessagesForSender(senderName);
+        } else {
+            // HomeFragment theke asha hoyeche - ekhono-na-delete-howa sob message
+            messages = MessageStore.getInstance(this).getMessagesForSender(senderName);
+        }
 
         Map<String, List<DeletedMessage>> groupedByDate = new LinkedHashMap<>();
 
@@ -118,15 +143,7 @@ public class ChatDetailActivity extends AppCompatActivity {
                             return;
                         }
 
-                        DeletedMessage message = (DeletedMessage) item;
-
-                        MessageStore.getInstance(ChatDetailActivity.this).removeHomeMessage(message);
-                        MessageStore.getInstance(ChatDetailActivity.this).saveToMedia(message);
-
                         adapter.removeItem(position);
-
-                        Toast.makeText(ChatDetailActivity.this,
-                                "Moved to Deleted Media ✓", Toast.LENGTH_SHORT).show();
                     }
 
                     @Override

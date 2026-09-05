@@ -48,6 +48,7 @@ public class DelatedmediaFragment extends Fragment {
         adapter.setOnItemClickListener(message -> {
             Intent intent = new Intent(getContext(), ChatDetailActivity.class);
             intent.putExtra(ChatDetailActivity.EXTRA_SENDER_NAME, message.getSenderName());
+            intent.putExtra(ChatDetailActivity.EXTRA_SHOW_DELETED_ONLY, true); // shudhu delete kora message dekhabe
             startActivity(intent);
         });
 

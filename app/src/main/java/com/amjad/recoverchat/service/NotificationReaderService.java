@@ -81,7 +81,6 @@ public class NotificationReaderService extends NotificationListenerService {
         );
         msg.setAppSource(appLabel);
 
-        // Try to capture the sender's photo from the notification itself
         String avatarPath = extractAndSaveAvatar(notification, msg.getId());
         if (avatarPath != null) {
             msg.setAvatarPath(avatarPath);

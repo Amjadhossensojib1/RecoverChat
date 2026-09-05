@@ -30,15 +30,12 @@ public class MessageStore {
         return instance;
     }
 
-    // Every unsent message is stored as its OWN entry — full history is preserved.
-    // Nothing is merged or overwritten here.
     public void saveDeletedMessage(DeletedMessage message) {
         List<DeletedMessage> list = getAllDeletedMessages();
         list.add(0, message); // newest first
         prefs.edit().putString(KEY_HOME_MESSAGES, gson.toJson(list)).apply();
     }
 
-    // Raw full history — every single unsent message, all senders mixed together.
     public List<DeletedMessage> getAllDeletedMessages() {
         String json = prefs.getString(KEY_HOME_MESSAGES, null);
         if (json == null) return new ArrayList<>();
@@ -47,9 +44,6 @@ public class MessageStore {
         return result != null ? result : new ArrayList<>();
     }
 
-    // For HomeFragment: one row per sender, showing only their most recent message.
-    // Since getAllDeletedMessages() is already newest-first, the first occurrence
-    // of each sender we hit while scanning IS their latest message.
     public List<DeletedMessage> getHomeMessages() {
         List<DeletedMessage> fullHistory = getAllDeletedMessages();
         List<DeletedMessage> grouped = new ArrayList<>();
@@ -59,14 +53,13 @@ public class MessageStore {
             String sender = m.getSenderName();
             if (sender == null) continue;
             if (seenSenders.add(sender)) {
-                grouped.add(m); // first time seeing this sender = their latest message
+                grouped.add(m);
             }
         }
         return grouped;
     }
 
-    // For ChatDetailActivity: every message ever unsent by this specific sender,
-    // newest first.
+    // HomeFragment theke ChatDetail e gele - ei sender er ekhono-na-delete-howa sob message
     public List<DeletedMessage> getMessagesForSender(String senderName) {
         List<DeletedMessage> result = new ArrayList<>();
         if (senderName == null) return result;
@@ -98,7 +91,7 @@ public class MessageStore {
         List<DeletedMessage> list = getAllMediaMessages();
         for (DeletedMessage m : list) {
             if (m.getId() != null && m.getId().equals(message.getId())) {
-                return; // truly the same message — skip
+                return;
             }
         }
         list.add(0, message);
@@ -111,6 +104,19 @@ public class MessageStore {
         List<DeletedMessage> result = gson.fromJson(json,
                 new TypeToken<List<DeletedMessage>>(){}.getType());
         return result != null ? result : new ArrayList<>();
+    }
+
+    // DeletedMediaFragment theke ChatDetail e gele - ei sender er shudhu DELETE kora message
+    public List<DeletedMessage> getMediaMessagesForSender(String senderName) {
+        List<DeletedMessage> result = new ArrayList<>();
+        if (senderName == null) return result;
+
+        for (DeletedMessage m : getAllMediaMessages()) {
+            if (senderName.equals(m.getSenderName())) {
+                result.add(m);
+            }
+        }
+        return result;
     }
 
     public void clearAllData() {

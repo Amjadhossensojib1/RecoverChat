@@ -91,7 +91,8 @@
                     android:id="@+id/switchWhatsApp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"/>
+                    android:checked="true"
+                    app:thumbTint="@color/background"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -146,7 +147,8 @@
                     android:id="@+id/switchWhatsAppBusiness"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="false"/>
+                    android:checked="false"
+                    app:thumbTint="@color/background"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -201,7 +203,8 @@
                     android:id="@+id/switchTelegram"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="false"/>
+                    android:checked="false"
+                    app:thumbTint="@color/background"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -256,7 +259,8 @@
                     android:id="@+id/switchMessenger"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="false"/>
+                    android:checked="false"
+                    app:thumbTint="@color/background"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -311,11 +315,12 @@
                     android:id="@+id/switchInstagram"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="false"/>
+                    android:checked="false"
+                    app:thumbTint="@color/background"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- ======= CUSTOM ADDED APPS SECTION ======= -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -340,6 +345,8 @@
                 android:layout_height="36dp"
                 android:text="+ Add App"
                 android:textSize="12sp"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/background"
                 android:textAllCaps="false"
                 app:cornerRadius="20dp"
                 style="@style/Widget.Material3.Button.TonalButton"/>
@@ -418,7 +425,8 @@
                     android:id="@+id/switchAutoStart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"/>
+                    android:checked="true"
+                    app:thumbTint="@color/background"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

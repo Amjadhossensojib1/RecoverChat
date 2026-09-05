@@ -15,6 +15,7 @@ public class LuancherActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_luancher);
+
         Handler handler = new Handler();
         Runnable r = new Runnable() {
             public void run() {
